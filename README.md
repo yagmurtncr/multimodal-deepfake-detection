@@ -1,5 +1,13 @@
 # Multimodal Deepfake Detection — Grup 11
 
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white" />
+  <img src="https://img.shields.io/badge/Dataset-FakeAVCeleb%20v1.2-blue" />
+  <img src="https://img.shields.io/badge/any--AUC-0.9994-brightgreen" />
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" />
+</p>
+
 > Marmara Üniversitesi · Yapay Zeka dersi grup projesi · FakeAVCeleb v1.2 üzerinde **video + ses + dudak-senkron** birleşik (multimodal) deepfake tespiti.
 
 ---
