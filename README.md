@@ -39,6 +39,28 @@ Additional documentation:
 - [Roadmap](docs/ROADMAP.md)
 - [Demo README](demo_site/README.md)
 
+## 🏗️ Model Architecture
+
+```mermaid
+flowchart LR
+    V["🎞️ Video frames"] --> XC["Xception<br/>(visual stream)"]
+    A["🔊 Audio waveform"] --> W2V["Wav2Vec 2.0<br/>(audio stream)"]
+    L["👄 Lip region + audio"] --> SYNC["3D+2D CNN<br/>(lip-sync stream)"]
+
+    XC --> FUSE["Late fusion"]
+    W2V --> FUSE
+    SYNC --> FUSE
+
+    FUSE --> MLP["Shared MLP trunk"]
+    MLP --> H1["Head: video-fake"]
+    MLP --> H2["Head: audio-fake"]
+    MLP --> H3["Head: any-fake"]
+
+    H1 --> OUT["Multi-task scores<br/>any-AUC 0.9994"]
+    H2 --> OUT
+    H3 --> OUT
+```
+
 ---
 
 ## Proje Özeti
