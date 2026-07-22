@@ -1,4 +1,4 @@
-# Multimodal Deepfake Detection — Grup 11
+# Multimodal Deepfake Detection — Group 11
 
 <p>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" />
@@ -8,11 +8,12 @@
   <img src="https://img.shields.io/badge/License-MIT-green.svg" />
 </p>
 
-> Marmara Üniversitesi · Yapay Zeka dersi grup projesi · FakeAVCeleb v1.2 üzerinde **video + ses + dudak-senkron** birleşik (multimodal) deepfake tespiti.
+> Marmara University · Artificial Intelligence course group project · joint (multimodal)
+> **video + audio + lip-sync** deepfake detection on FakeAVCeleb v1.2.
 
 ---
 
-## 🇬🇧 English summary (TL;DR)
+## Summary (TL;DR)
 
 A **multimodal deepfake detector** trained on the full **FakeAVCeleb v1.2** dataset (21,544 videos).
 It fuses three modalities — **Xception** (visual frames), **Wav2Vec 2.0** (audio), and a lightweight
@@ -30,7 +31,7 @@ threshold/temperature post-processing, and a pretrained-SyncNet comparison.
 
 > ⚠️ This repository contains **code, documentation and result artifacts only**. Trained model weights
 > and the FakeAVCeleb video clips are **not included** (size + research-only license + privacy). See
-> *Kurulum & Çalıştırma* and *Veri seti & Etik* below.
+> *Setup & Running* and *Dataset & Ethics* below.
 
 Additional documentation:
 
@@ -63,33 +64,32 @@ flowchart LR
 
 ---
 
-## Proje Özeti
+## Project Overview
 
-- **Hedef:** FakeAVCeleb veri seti üzerinde Xception + Wav2Vec 2.0 + Two-Stream Sync mimarisi ile multimodal deepfake tespiti.
-- **Yaklaşım:** Late Fusion + paylaşımlı MLP trunk + 3 görev başlığı (video / audio / any).
-- **Süre:** Yoğun eğitim ve değerlendirme çalışması.
-- **Donanım:** Google Colab Pro A100 80GB GPU.
+- **Goal:** multimodal deepfake detection on FakeAVCeleb with an Xception + Wav2Vec 2.0 + Two-Stream Sync architecture.
+- **Approach:** late fusion + shared MLP trunk + 3 task heads (video / audio / any).
+- **Hardware:** Google Colab Pro A100 80 GB GPU.
 
-## Mimari
+## Architecture
 
-```
+```text
             ┌─────────────────────┐
  video ───► │ Xception (fine-tune)│ ─┐
- kareleri   └─────────────────────┘  │
+ frames     └─────────────────────┘  │
             ┌─────────────────────┐  │   ┌──────────┐   ┌─ head_video (sigmoid)
- ses ─────► │ Wav2Vec 2.0 (frozen)│ ─┼─► │ MLP trunk│ ─►├─ head_audio (sigmoid)
+ audio ───► │ Wav2Vec 2.0 (frozen)│ ─┼─► │ MLP trunk│ ─►├─ head_audio (sigmoid)
             └─────────────────────┘  │   └──────────┘   └─ head_any   (sigmoid)
             ┌─────────────────────┐  │      late
- dudak+mel► │ 3D+2D CNN Sync      │ ─┘     fusion
+ lip+mel ─► │ 3D+2D CNN Sync      │ ─┘     fusion
             └─────────────────────┘
 ```
 
-- **ImageStream:** 8 kareden Xception özniteliği → mean+std pooling → 512-d.
-- **AudioStream:** 3 sn ses → Wav2Vec 2.0 (donuk) → 512-d.
-- **SyncStream:** dudak kırpıntıları (3D CNN) + mel-spektrogram (2D CNN) → dudak-ses uyumu.
-- **Trunk + 3 head:** birleştirilmiş 3×512 → 512 → 256 → {video, audio, any}.
+- **ImageStream:** Xception features from 8 frames → mean+std pooling → 512-d.
+- **AudioStream:** 3 s of audio → Wav2Vec 2.0 (frozen) → 512-d.
+- **SyncStream:** lip crops (3D CNN) + mel-spectrogram (2D CNN) → lip–audio synchrony.
+- **Trunk + 3 heads:** concatenated 3×512 → 512 → 256 → {video, audio, any}.
 
-## 📊 Test Sonuçları (v3 baseline)
+## 📊 Test Results (v3 baseline)
 
 ```
 Task     │  AUC    │  F1     │  Precision │  Recall
@@ -99,59 +99,58 @@ audio    │ 0.9982  │ 0.9875  │   0.9889   │ 0.9860
 any      │ 0.9994  │ 0.9984  │   0.9997   │ 0.9972
 ```
 
-### Kategori-bazlı recall (multimodalin somut değeri)
-| Kategori | n | any_recall |
+### Per-category recall (the concrete value of multimodality)
+| Category | n | any_recall |
 |---|---:|---:|
-| Real-Real | 75 | (kontrol) |
+| Real-Real | 75 | (control) |
 | Fake-Real | 1485 | 0.9973 |
 | **Real-Fake** | **75** | **0.9333** ⭐ |
 | Fake-Fake | 1641 | 1.0000 |
 
-→ R-F (yalnızca ses sahte): 70/75 yakalandı. Image-only model bu kategoride ~%0 verir.
+→ R-F (only the audio is fake): 70/75 caught. An image-only model scores ~0% on this category.
 
 ### Ablation (any AUC)
 ```
 Full multimodal   0.9994  ← baseline
-No image          0.7618  ← image kritik
+No image          0.7618  ← image is critical
 No audio          0.9993
-Only image        0.9921  ← yanıltıcı yüksek (R-F kategorisi atlanıyor!)
-Only audio        0.6393  ← çok zayıf
+Only image        0.9921  ← misleadingly high (skips the R-F category!)
+Only audio        0.6393  ← very weak
 Only sync         0.7596
 ```
 
-## Kurulum & Çalıştırma
+## Setup & Running
 
-### 1. Bağımlılıklar
+### 1. Dependencies
 ```bash
 python -m venv .venv
 # Windows:  .venv\Scripts\activate
 # Linux/Mac: source .venv/bin/activate
 pip install -r requirements.txt
 ```
-> Python 3.10+ önerilir. GPU (CUDA) eğitim için gereklidir; demo CPU'da da çalışır (yavaş).
+> Python 3.10+ recommended. A GPU (CUDA) is required for training; the demo also runs on CPU (slowly).
 
-### 2. Model ağırlığı
-Eğitilmiş `best_model.pt` **repoya dahil değildir.** İki seçenek:
-- **Eğit:** `notebook_v2/deepfake_v3.py` ile (FakeAVCeleb gerekir — aşağıya bakın).
-- **Hazır checkpoint kullan:** kendi `best_model.pt` yolunuzu çevre değişkeniyle verin.
+### 2. Model weights
+The trained `best_model.pt` is **not included** in the repo. Two options:
+- **Train:** use `notebook_v2/deepfake_v3.py` (requires FakeAVCeleb — see below).
+- **Use a ready checkpoint:** pass the path to your own `best_model.pt` via an environment variable.
 
-### 3. Demo web arayüzü
+### 3. Demo web app
 ```bash
 cd demo_site
-# Model yolunu ortam değişkeniyle verin:
+# Provide the model path via an environment variable:
 #   Windows PowerShell:  $env:MODEL_PATH = "C:\path\to\best_model.pt"
 #   Linux/Mac:           export MODEL_PATH=/path/to/best_model.pt
 python app.py
 # → http://127.0.0.1:5000
 ```
-Demo, `MODEL_PATH` verilmemişse yine açılır ve arayüzde model uyarısı gösterir; analiz endpoint'i
-model yüklenene kadar çalışmaz. Kendi videonuzu yükleyebilir veya hazır örnekler için
-`demo_site/samples/` klasörüne `.mp4`, `.mov`, `.avi` ya da `.mkv` ekleyebilirsiniz
-(bkz. [demo_site/samples/README.md](demo_site/samples/README.md)).
+Without `MODEL_PATH`, the demo still opens and shows a model warning; the analysis endpoint does not
+run until a model is loaded. You can upload your own video, or add ready samples (`.mp4`, `.mov`,
+`.avi`, `.mkv`) to `demo_site/samples/` (see [demo_site/samples/README.md](demo_site/samples/README.md)).
 
-### 4. Eğitim
-Ana eğitim scripti `notebook_v2/deepfake_v3.py` içindedir. FakeAVCeleb verisine erişim ve GPU ortamı
-gereklidir.
+### 4. Training
+The main training script is `notebook_v2/deepfake_v3.py`. It requires access to the FakeAVCeleb data
+and a GPU environment.
 
 ```bash
 set DATASET_ROOT=C:\path\to\FakeAVCeleb_v1.2
@@ -162,59 +161,60 @@ python notebook_v2/deepfake_v3.py --stage eval
 python notebook_v2/deepfake_v3.py --stage ablation
 ```
 
-Colab için kısa rehber: [notebook_v2/colab_quickstart.md](notebook_v2/colab_quickstart.md).
+Short Colab guide: [notebook_v2/colab_quickstart.md](notebook_v2/colab_quickstart.md).
 
-### 5. Tek video CLI analizi
+### 5. Single-video CLI analysis
 
 ```bash
 python scripts/analyze_video.py --model C:\path\to\best_model.pt --video C:\path\to\sample.mp4
 python scripts/analyze_video.py --model C:\path\to\best_model.pt --video C:\path\to\sample.mp4 --json --output report.json
 ```
 
-CLI çıktısı model skorlarını, karar özetini ve demo arayüzündekiyle aynı açıklayıcı raporu üretir.
+The CLI output produces the model scores, a decision summary, and the same explanatory report as the demo UI.
 
-### 6. Hafif testler
+### 6. Lightweight tests
 
 ```bash
 pytest tests
 ```
 
-Bu testler ağır model ağırlığı indirmez; raporlama ve yardımcı mantıkların bozulmadığını kontrol eder.
+These tests do not download heavy model weights; they verify that the reporting and helper logic still work.
 
-### 7. Sonuç özeti üretme
+### 7. Generating the results summary
 
 ```bash
 python scripts/summarize_results.py --results-dir results
 python scripts/summarize_results.py --results-dir results --output evaluation_summary.md
 ```
 
-Bu komut `test_results.json` ve `ablation.csv` dosyalarından Markdown tablo özeti üretir.
+This produces a Markdown table summary from `test_results.json` and `ablation.csv`.
 
-## Veri seti & Etik
+## Dataset & Ethics
 
-- **Veri seti:** [FakeAVCeleb v1.2](https://github.com/DASH-Lab/FakeAVCeleb) — 21.544 video. Subject-disjoint split (350/75/75 ünlü; train/val/test kesişimi sıfır), böylece model yüz tanımayı değil sahteleme imzalarını öğrenir.
-- **Lisans/dağıtım:** FakeAVCeleb yalnızca araştırma amaçlı lisanslıdır ve **yeniden dağıtımı yasaktır.** Bu nedenle veri klipleri ve eğitilmiş ağırlıklar bu repoda yer almaz. Veri setine erişim için resmi EULA'yı imzalamanız gerekir.
-- **Etik:** Bu çalışma **savunma amaçlıdır** — deepfake'leri *üretmek* için değil, *tespit etmek* için. Yüksek skorlar (~%99.94) "çözüldü" anlamına gelmez: Wav2Lip ve SV2TTS imzaları belirgindir ve cross-dataset (farklı veri seti) performansı bilinmemektedir.
+- **Dataset:** [FakeAVCeleb v1.2](https://github.com/DASH-Lab/FakeAVCeleb) — 21,544 videos. Subject-disjoint split (350/75/75 celebrities; zero overlap across train/val/test), so the model learns forgery signatures rather than face recognition.
+- **License/distribution:** FakeAVCeleb is licensed for research only and **redistribution is prohibited**, so the data clips and trained weights are not included here. You must sign the official EULA to access the dataset.
+- **Ethics:** this work is **defensive** — for *detecting* deepfakes, not *creating* them. High scores (~99.94%) do not mean "solved": Wav2Lip and SV2TTS signatures are salient, and cross-dataset performance is unknown.
 
-## Repo yapısı
+## Repository Structure
 
-| Yol | İçerik |
-|-----|--------|
-| `src/deepfake_detector/` | Demo ve CLI tarafından paylaşılan yardımcı raporlama kodu |
-| `scripts/` | Komut satırı araçları, ör. `analyze_video.py`, `summarize_results.py` |
-| `tests/` | Hafif unit testler |
-| `notebook_v2/` | Eğitim ve analiz scriptleri: `deepfake_v3.py`, `v4_cross_attention.py`, `v3_post_processing.py`, `dataset_audit.py`, `syncnet_*.py`, `smoke_test.py`, `live_monitor.py` |
+| Path | Contents |
+|------|----------|
+| `src/deepfake_detector/` | Reporting helpers shared by the demo and the CLI |
+| `scripts/` | Command-line tools, e.g. `analyze_video.py`, `summarize_results.py` |
+| `tests/` | Lightweight unit tests |
+| `notebook_v2/` | Training and analysis scripts: `deepfake_v3.py`, `v4_cross_attention.py`, `v3_post_processing.py`, `dataset_audit.py`, `syncnet_*.py`, `smoke_test.py`, `live_monitor.py` |
 | `demo_site/` | Flask demo: `app.py`, `inference.py`, `static/`, `templates/` |
-| `docs/` | Mimari ve roadmap dokümantasyonu |
-| `results/` | Eğitim çıktıları: ROC/confusion/training PNG'leri, `test_results.json`, `ablation.csv`, `per_category.csv` |
-| `requirements.txt` | Python bağımlılıkları |
-| `.env.example` | Demo için örnek `MODEL_PATH` ayarı |
-| `LICENSE` | MIT lisansı |
+| `docs/` | Architecture and roadmap documentation |
+| `results/` | Training outputs: ROC/confusion/training PNGs, `test_results.json`, `ablation.csv`, `per_category.csv` |
+| `requirements.txt` | Python dependencies |
+| `.env.example` | Example `MODEL_PATH` setting for the demo |
+| `LICENSE` | MIT license |
 
-## Ekip
+## Team
 
 - **Nur Yağmur Tuncer** — [@yagmurtncr](https://github.com/yagmurtncr)
-- Grup 11 ekip projesi · Yapay Zeka dersi · Marmara Üniversitesi
-- Tarih: 2026-06
+- Group 11 team project · Artificial Intelligence course · Marmara University
+- Date: 2026-06
 
-> Not: Repoda yer almayanlar — eğitilmiş model ağırlıkları (`*.pt`), FakeAVCeleb video klipleri (`demo_site/samples/*`), demo runtime yüklemeleri (`demo_site/uploads/`). Ayrıntılar için [.gitignore](.gitignore).
+> Note — not included in the repo: trained model weights (`*.pt`), FakeAVCeleb video clips
+> (`demo_site/samples/*`), and demo runtime uploads (`demo_site/uploads/`). See [.gitignore](.gitignore).
