@@ -17,15 +17,17 @@
 <rect x="414" y="70" width="171" height="122" rx="12" fill="#eaf2fd" stroke="#257de0" stroke-width="1.5"/>
 <circle cx="436" cy="94" r="12" fill="#257de0"/><text x="436" y="99" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">3</text>
 <text x="456" y="99" font-size="15" font-weight="700" fill="#191919">Dinle</text>
-<text x="428" y="128" font-size="13" fill="#555555">Wav2Vec 2.0 sesin yapay</text>
-<text x="428" y="145" font-size="13" fill="#555555">olup olmadığına bakar</text>
+<text x="428" y="128" font-size="13" fill="#555555">Wav2Vec 2.0 sesin</text>
+<text x="428" y="145" font-size="13" fill="#555555">yapay olup</text>
+<text x="428" y="162" font-size="13" fill="#555555">olmadığına bakar</text>
 <line x1="588" y1="131" x2="609" y2="131" stroke="#9c9c9c" stroke-width="2" marker-end="url(#a)"/>
 <rect x="612" y="70" width="171" height="122" rx="12" fill="#eaf2fd" stroke="#257de0" stroke-width="1.5"/>
 <circle cx="634" cy="94" r="12" fill="#257de0"/><text x="634" y="99" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">4</text>
 <text x="654" y="99" font-size="15" font-weight="700" fill="#191919">Dudak uyumu</text>
 <text x="626" y="128" font-size="13" fill="#555555">küçük bir CNN</text>
-<text x="626" y="145" font-size="13" fill="#555555">dudakların sesle uyuşup</text>
-<text x="626" y="162" font-size="13" fill="#555555">uyuşmadığına bakar</text>
+<text x="626" y="145" font-size="13" fill="#555555">dudakların sesle</text>
+<text x="626" y="162" font-size="13" fill="#555555">uyuşup uyuşmadığına</text>
+<text x="626" y="179" font-size="13" fill="#555555">bakar</text>
 <line x1="785" y1="131" x2="806" y2="131" stroke="#9c9c9c" stroke-width="2" marker-end="url(#a)"/>
 <rect x="809" y="70" width="171" height="122" rx="12" fill="#fff1ea" stroke="#f47230" stroke-width="1.5"/>
 <circle cx="831" cy="94" r="12" fill="#f47230"/><text x="831" y="99" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">5</text>
