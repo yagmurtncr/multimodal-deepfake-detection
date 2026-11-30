@@ -1,4 +1,4 @@
-# Multimodal Deepfake Detection — Group 11
+# Multimodal Deepfake Detection: spotting fake faces, fake voices and lips that don't match
 
 <p>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" />
@@ -10,6 +10,20 @@
 
 > Marmara University · Artificial Intelligence course group project · joint (multimodal)
 > **video + audio + lip-sync** deepfake detection on FakeAVCeleb v1.2.
+
+**English** · [Türkçe](README.tr.md)
+
+## What is this?
+
+A deepfake can fake the face, the voice, or both. A detector that only looks at the picture misses videos where the face is real but the voice is synthetic. This project **looks, listens and checks lip-sync at the same time**, and gives three separate answers: is the video fake, is the audio fake, is anything fake?
+
+- **Nearly perfect on the test set:** AUC **0.9994** for "anything fake" on 3,276 unseen test clips (1.0 is perfect).
+- **Catches fake voices on real faces:** **93.3%** of clips where only the audio is synthetic, a case an image-only model misses almost entirely.
+- **Fair test:** the people in the test videos never appear in training, so the model learns forgery signs, not faces.
+
+![How the detector decides](docs/images/how_it_works_en.svg)
+
+![Real face, fake voice: who catches it?](docs/images/fake_voice_en.svg)
 
 ---
 
@@ -42,6 +56,9 @@ Additional documentation:
 
 ## 🏗️ Model Architecture
 
+<details>
+<summary>Architecture diagram</summary>
+
 ```mermaid
 flowchart LR
     V["🎞️ Video frames"] --> XC["Xception<br/>(visual stream)"]
@@ -61,6 +78,8 @@ flowchart LR
     H2 --> OUT
     H3 --> OUT
 ```
+
+</details>
 
 ---
 
@@ -110,6 +129,12 @@ any      │ 0.9994  │ 0.9984  │   0.9997   │ 0.9972
 → R-F (only the audio is fake): 70/75 caught. An image-only model scores ~0% on this category.
 
 ### Ablation (any AUC)
+
+![What each part adds](docs/images/ablation_en.svg)
+
+<details>
+<summary>Raw numbers and ROC curves</summary>
+
 ```
 Full multimodal   0.9994  ← baseline
 No image          0.7618  ← image is critical
@@ -118,6 +143,10 @@ Only image        0.9921  ← misleadingly high (skips the R-F category!)
 Only audio        0.6393  ← very weak
 Only sync         0.7596
 ```
+
+![ROC curves for the three tasks](results/roc_3tasks.png)
+
+</details>
 
 ## Setup & Running
 
